@@ -1,0 +1,36 @@
+{
+  "historico": [
+    {
+      "data": "2026-02-17T10:41:28.939642",
+      "usuario": "hoje fiz 3 operações com lucro de 150",
+      "resposta": "{\n    \"data\": \"2023-10-27\",\n    \"operacoes\": 3,\n    \"lucro_total\": 150.00,\n    \"casas\": [\n        {\n            \"id\": 1,\n            \"ativo\": \"A ser preenchido\",\n            \"entrada\": \"A ser preenchi",
+      "timestamp": "2026-02-17 10:41:28"
+    },
+    {
+      "timestamp": "2026-02-17 15:59:45",
+      "usuario": "Hoje fiz 3 operações: Betfair vôlei ROI 2.1%, Sportingbet tênis 1.9%, Betano futsal 2.3%. Total lucro R$ 87,50",
+      "resumo": "3 agentes responderam em 922.9s"
+    },
+    {
+      "timestamp": "2026-02-17 16:40:21",
+      "input": "Tudo ok para começarmos o trabalho com surebets?",
+      "modelo": "DeepSeek R1 (DeepSeek) - RACIOCÍNIO",
+      "tempo": 428.067294
+    }
+  ],
+  "operacoes": [],
+  "padroes_identificados": [],
+  "configuracoes": {},
+  "estatisticas": {
+    "total_operacoes": 0,
+    "lucro_total": 0.0,
+    "roi_medio": 0.0
+  },
+  "ultima_atualizacao": "2026-02-17T15:59:45.684116",
+  "modelo_atual": "4",
+  "modelos_bloqueados": [
+    "1",
+    "2",
+    "3"
+  ]
+}

@@ -1,0 +1,166 @@
+---
+# Epic Execution Plan: Service Layer Implementation
+# Version: 1.0
+# Created: 2026-02-18
+# Status: Draft for Execution
+
+execution:
+  epicId: EPIC-SERVICE-001
+  epicName: "Service Layer Implementation"
+  epicScope: "Business logic separation across betting, statistics, and model management services"
+  epicOwner: "@pm (Morgan)"
+  
+  # Overall Epic Timeline
+  startDate: 2026-02-18
+  estimatedDuration: "2 weeks (10 working days)"
+  mode: "interactive"  # interactive | yolo | preflight
+  
+  # Template for inner loop (development-cycle)
+  template: "epic-orchestration.yaml"
+  
+  # Base path for story files
+  storyBasePath: "docs/stories/epics/epic-service-layer"
+  
+  # Stories in execution order
+  stories:
+    - id: "SVC-001"
+      title: "Betting Service Layer"
+      file: "story-SVC-001-betting-service.md"
+      storyPoints: 8
+      complexity: "high"
+      priority: 1
+      status: "draft"
+      
+    - id: "SVC-002"
+      title: "Statistics Service Layer"
+      file: "story-SVC-002-statistics-service.md"
+      storyPoints: 8
+      complexity: "medium"
+      priority: 2
+      status: "draft"
+      
+    - id: "SVC-003"
+      title: "Model Management Service"
+      file: "story-SVC-003-model-service.md"
+      storyPoints: 5
+      complexity: "medium"
+      priority: 3
+      status: "draft"
+  
+  # Wave-based execution
+  waves:
+    - waveNumber: 1
+      waveName: "Core Services Setup"
+      description: "Implement core business logic services"
+      parallel: false  # Sequential (dependencies)
+      stories:
+        - "SVC-001"  # Betting Service (foundation)
+      dependencies:
+        - "Must complete: EPIC-SQLITE (all waves)"
+        - "Must have: API routes tested"
+        - "Must have: Database schema validated"
+      duration: "4-5 days"
+      gate: true
+    
+    - waveNumber: 2
+      waveName: "Analytics Services"
+      description: "Statistics and analytics services"
+      parallel: false
+      stories:
+        - "SVC-002"  # Statistics Service
+      dependencies:
+        - "Must complete: Wave 1"
+        - "Must have: Betting service tested"
+      duration: "3-4 days"
+      gate: true
+    
+    - waveNumber: 3
+      waveName: "Model Services"
+      description: "ML model integration and management"
+      parallel: false
+      stories:
+        - "SVC-003"  # Model Management
+      dependencies:
+        - "Must complete: Wave 2"
+        - "Must have: Statistics service tested"
+      duration: "2-3 days"
+      gate: true
+  
+  # Wave gates (quality checkpoints)
+  gates:
+    - gateId: "GATE-1"
+      afterWave: 1
+      gateName: "Betting Service Validation"
+      description: "Ensure betting service is robust and tested"
+      stakeholders: ["@architect", "@qa"]
+      criteria:
+        - "All betting service methods implemented"
+        - "Unit tests pass (80%+ coverage)"
+        - "Integration tests with DB pass"
+        - "No CRITICAL issues from CodeRabbit"
+      decision: "GO | PAUSE | REVIEW | ABORT"
+      
+    - gateId: "GATE-2"
+      afterWave: 2
+      gateName: "Statistics Service Validation"
+      description: "Verify statistics calculations and performance"
+      stakeholders: ["@architect", "@qa"]
+      criteria:
+        - "All statistics methods implemented"
+        - "Calculation accuracy verified (95%+ match)"
+        - "Performance validated (queries < 100ms)"
+        - "No regressions in betting service"
+      decision: "GO | PAUSE | REVIEW | ABORT"
+      
+    - gateId: "GATE-3"
+      afterWave: 3
+      gateName: "Final Service Layer Gate"
+      description: "All services integrated and tested"
+      stakeholders: ["@qa", "@architect"]
+      criteria:
+        - "All 3 services pass unit tests"
+        - "Integration tests pass"
+        - "Zero CRITICAL issues"
+        - "Service documentation complete"
+      decision: "GO | ABORT"
+  
+  # Development workflow
+  workflow:
+    storyValidationAgent: "@po"
+    developmentAgent: "@dev"
+    qaAgent: "@qa"
+    devopsAgent: "@devops"
+    architectureReviewAgent: "@architect"
+    
+    # Per-story development cycle
+    developmentCycle:
+      - phase: "Validate"
+        agent: "@po"
+        task: "validate-next-story.md"
+        description: "10-point validation checklist"
+        
+      - phase: "Develop"
+        agent: "@dev"
+        task: "dev-develop-story.md"
+        mode: "interactive"
+        description: "Implement service, tests, documentation"
+        
+      - phase: "QA Gate"
+        agent: "@qa"
+        task: "qa-gate.md"
+        description: "Quality validation"
+        
+      - phase: "Push"
+        agent: "@devops"
+        task: "devops-push.md"
+        description: "Merge to main branch"
+  
+  # Success criteria
+  successCriteria:
+    - "All 3 stories completed"
+    - "All 3 wave gates passed"
+    - "Zero CodeRabbit CRITICAL issues"
+    - "80%+ test coverage for services"
+    - "30%+ performance improvement over direct DB calls"
+    - "Service-level documentation complete"
+    - "Ready for API implementation (Sprint 4)"

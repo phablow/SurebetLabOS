@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SurebetLab - Sistema de Análise de Apostas</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#dashboard">
+                <i class="fas fa-chart-line"></i> SurebetLab
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="#dashboard" onclick="app.navigate('dashboard')">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="#bets" onclick="app.navigate('bets')">
+                        <i class="fas fa-coins"></i> Apostas
+                    </a>
+                    <a class="nav-link" href="#models" onclick="app.navigate('models')">
+                        <i class="fas fa-robot"></i> Modelos
+                    </a>
+                    <a class="nav-link" href="#stats" onclick="app.navigate('stats')">
+                        <i class="fas fa-chart-bar"></i> Estatísticas
+                    </a>
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i> <span id="userDisplayName">Usuário</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="#profile" onclick="app.navigate('profile')">
+                                <i class="fas fa-id-card"></i> Perfil
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#logout" onclick="app.logout()">
+                                <i class="fas fa-sign-out-alt"></i> Sair
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+        <!-- Login Page -->
+        <div id="loginPage" class="page-container">
+            <div class="row justify-content-center mt-5">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-lg">
+                        <div class="card-body p-5">
+                            <div class="text-center mb-4">
+                                <i class="fas fa-chess-knight fa-3x text-primary"></i>
+                                <h2 class="card-title mt-3">SurebetLab</h2>
+                            </div>
+                            
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Usuário</label>
+                                    <input type="text" class="form-control" id="username" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Senha</label>
+                                    <input type="password" class="form-control" id="password" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-sign-in-alt"></i> Entrar
+                                </button>
+                            </form>
+                            
+                            <hr class="my-4">
+                            
+                            <p class="text-center small text-muted">
+                                Não tem conta? Use: <strong>testuser</strong> / <strong>password123</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboardPage" class="page-container d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1><i class="fas fa-home"></i> Dashboard</h1>
+                    <hr>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <h6 class="card-title text-secondary">Total de Apostas</h6>
+                            <h2 id="totalBets">0</h2>
+                            <small class="text-muted">Todas as apostas</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <h6 class="card-title text-success">Apostas Vencidas</h6>
+                            <h2 id="wonBets" class="text-success">0</h2>
+                            <small class="text-muted">Vitórias</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <h6 class="card-title text-warning">Taxa de Ganho</h6>
+                            <h2 id="winRate" class="text-warning">0%</h2>
+                            <small class="text-muted">Win rate</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <h6 class="card-title text-info">ROI</h6>
+                            <h2 id="roi" class="text-info">0%</h2>
+                            <small class="text-muted">Return on investment</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Performance por Mês</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Status das Apostas</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Bets -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Apostas Recentes</h5>
+                            <a href="#bets" class="btn btn-sm btn-primary" onclick="app.navigate('bets')">
+                                <i class="fas fa-arrow-right"></i> Ver Todas
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentBetsTable" class="table-responsive">
+                                <p class="text-muted">Carregando...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bets Page -->
+        <div id="betsPage" class="page-container d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1><i class="fas fa-coins"></i> Gerenciador de Apostas</h1>
+                    <hr>
+                </div>
+            </div>
+
+            <!-- Create Bet Button -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#betModal">
+                        <i class="fas fa-plus"></i> Nova Aposta
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" id="sportFilter" placeholder="Filtrar por esporte...">
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">Todos os status</option>
+                        <option value="pending">Pendente</option>
+                        <option value="won">Vencida</option>
+                        <option value="lost">Perdida</option>
+                        <option value="void">Anulada</option>
+                        <option value="misprice">Preço errado</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-outline-secondary w-100" onclick="pages.bets.loadBets()">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bets Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="betsTable" class="table-responsive">
+                                <p class="text-muted">Carregando apostas...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Models Page -->
+        <div id="modelsPage" class="page-container d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1><i class="fas fa-robot"></i> Gerenciador de Modelos</h1>
+                    <hr>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="modelsTab" data-bs-toggle="tab" data-bs-target="#modelsList" type="button">
+                                <i class="fas fa-list"></i> Meus Modelos
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="compareTab" data-bs-toggle="tab" data-bs-target="#compareModels" type="button">
+                                <i class="fas fa-exchange-alt"></i> Comparar
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="rankingTab" data-bs-toggle="tab" data-bs-target="#modelRanking" type="button">
+                                <i class="fas fa-trophy"></i> Ranking
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="modelsList">
+                    <div id="modelsTable" class="table-responsive">
+                        <p class="text-muted">Carregando modelos...</p>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="compareModels">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label>Modelo 1:</label>
+                            <select class="form-select" id="model1Select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label>Modelo 2:</label>
+                            <select class="form-select" id="model2Select"></select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-3" onclick="pages.models.compareModels()">
+                        <i class="fas fa-exchange-alt"></i> Comparar
+                    </button>
+                    <div id="compareResult" class="mt-4"></div>
+                </div>
+                <div class="tab-pane fade" id="modelRanking">
+                    <div id="rankingTable" class="table-responsive">
+                        <p class="text-muted">Carregando ranking...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Page -->
+        <div id="statsPage" class="page-container d-none">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1><i class="fas fa-chart-bar"></i> Estatísticas</h1>
+                    <hr>
+                </div>
+            </div>
+
+            <!-- Main Stats -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="text-secondary">Total de Apostas</h6>
+                            <h3 id="statsTotalBets">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="text-secondary">Vencidas</h6>
+                            <h3 id="statsWonBets" class="text-success">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="text-secondary">Perdidas</h6>
+                            <h3 id="statsLostBets" class="text-danger">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="text-secondary">Lucro Total</h6>
+                            <h3 id="statsTotalProfit" class="text-info">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">ROI por Mês</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="roiChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Distribuição de Esportes</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="sportsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bet Modal -->
+    <div class="modal fade" id="betModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nova Aposta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="betForm">
+                        <div class="mb-3">
+                            <label class="form-label">Esporte</label>
+                            <input type="text" class="form-control" name="sport" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Stake (R$)</label>
+                            <input type="number" class="form-control" name="stake" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Odds</label>
+                            <input type="number" class="form-control" name="odds" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descrição</label>
+                            <textarea class="form-control" name="description" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="pages.bets.saveBet()">Salvar Aposta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- App Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/pages/bets.js"></script>
+    <script src="js/pages/models.js"></script>
+    <script src="js/pages/stats.js"></script>
+</body>
+</html>

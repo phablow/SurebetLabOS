@@ -1,0 +1,200 @@
+---
+# Epic Execution Plan: SQLite Database Migration
+# Version: 1.0
+# Created: 2026-02-17
+# Status: Ready for Execution
+
+execution:
+  epicId: EPIC-SQLITE-001
+  epicName: "SQLite Database Migration + Structured Logging"
+  epicScope: "Replace JSON data storage with SQLite3, implement structured logging"
+  epicOwner: "@pm (Morgan)"
+  
+  # Overall Epic Timeline
+  startDate: 2026-02-17
+  estimatedDuration: "2 weeks (10 working days)"
+  mode: "interactive"  # interactive | yolo | preflight
+  
+  # Template for inner loop (development-cycle)
+  template: "epic-orchestration.yaml"
+  
+  # Base path for story files
+  storyBasePath: "docs/stories/epics/epic-sqlite-migration"
+  
+  # Stories in execution order
+  stories:
+    - id: "DB-001"
+      title: "Setup Flask + SQLAlchemy + Schema Design"
+      file: "story-DB-001-flask-setup.md"
+      storyPoints: 8
+      complexity: "medium"
+      priority: 1
+      status: "draft"
+      
+    - id: "DB-002"
+      title: "JSON to SQLite Migration Script"
+      file: "story-DB-002-migration-script.md"
+      storyPoints: 8
+      complexity: "high"
+      priority: 2
+      status: "draft"
+      
+    - id: "DB-003"
+      title: "Dual-Write Implementation (Parallel Running)"
+      file: "story-DB-003-dual-write.md"
+      storyPoints: 5
+      complexity: "medium"
+      priority: 3
+      status: "draft"
+      
+    - id: "DB-004"
+      title: "Structured Logging Integration (structlog)"
+      file: "story-DB-004-structured-logging.md"
+      storyPoints: 5
+      complexity: "low"
+      priority: 4
+      status: "draft"
+      
+    - id: "DB-005"
+      title: "Unit Tests for Migration & Validation"
+      file: "story-DB-005-tests.md"
+      storyPoints: 5
+      complexity: "medium"
+      priority: 5
+      status: "draft"
+  
+  # Wave-based parallel execution
+  waves:
+    - waveNumber: 1
+      waveName: "Foundation Setup"
+      description: "Infrastructure and schema foundation"
+      parallel: false  # Sequential (dependencies)
+      stories:
+        - "DB-001"  # Flask + SQLAlchemy
+        - "DB-004"  # Logging (can start in parallel after DB-001)
+      dependencies:
+        - "Must have: .aios-core directory structure"
+        - "Must have: Python 3.10+ venv activated"
+        - "Must have: requirements.txt updated"
+      duration: "3-4 days"
+      gate: true  # Requires approval before Wave 2
+    
+    - waveNumber: 2
+      waveName: "Migration Implementation"
+      description: "Data migration and validation"
+      parallel: false  # Sequential (depends on Wave 1)
+      stories:
+        - "DB-002"  # Migration script with validation
+        - "DB-003"  # Dual-write (starts after DB-002)
+      dependencies:
+        - "Must complete: Wave 1"
+        - "Must have: SQLite schema validated"
+        - "Must have: Test data prepared"
+      duration: "4-5 days"
+      gate: true  # Requires approval before Wave 3
+    
+    - waveNumber: 3
+      waveName: "Testing & Validation"
+      description: "Comprehensive testing and cutover validation"
+      parallel: true  # Can run in parallel
+      stories:
+        - "DB-005"  # Unit tests
+      dependencies:
+        - "Must complete: Wave 2"
+        - "Must have: Migration tested end-to-end"
+      duration: "2-3 days"
+      gate: true  # Final gate before merge
+  
+  # Wave gates (quality checkpoints between waves)
+  gates:
+    - gateId: "GATE-1"
+      afterWave: 1
+      gateName: "Foundation Validation"
+      description: "Ensure Flask app, SQLAlchemy ORM, and schema are correct before migration"
+      stakeholders: ["@architect", "@po"]
+      criteria:
+        - "Flask app starts without errors"
+        - "SQLAlchemy models load correctly"
+        - "Schema creates tables and indices"
+        - "Database file created at expected path"
+      decision: "GO | PAUSE | REVIEW | ABORT"
+      
+    - gateId: "GATE-2"
+      afterWave: 2
+      gateName: "Migration Validation"
+      description: "Verify data migration integrity and dual-write consistency"
+      stakeholders: ["@qa", "@data-engineer"]
+      criteria:
+        - "JSON to SQLite migration successful"
+        - "Data integrity validated (checksums match)"
+        - "Dual-write working (both JSON & SQLite)"
+        - "Rollback tested and working"
+        - "No data loss detected"
+      decision: "GO | PAUSE | REVIEW | ABORT"
+      
+    - gateId: "GATE-3"
+      afterWave: 3
+      gateName: "Final Quality Gate"
+      description: "All tests pass, code reviewed, ready for merge"
+      stakeholders: ["@qa", "@architect"]
+      criteria:
+        - "All unit tests passing (90%+ coverage)"
+        - "Integration tests passing"
+        - "CodeRabbit review passed (zero CRITICAL issues)"
+        - "No merge conflicts"
+        - "Documentation updated"
+      decision: "GO | ABORT"
+  
+  # Development workflow
+  workflow:
+    storyValidationAgent: "@po"
+    developmentAgent: "@dev"
+    qaAgent: "@qa"
+    devopsAgent: "@devops"
+    architectureReviewAgent: "@architect"
+    
+    # Per-story development cycle
+    developmentCycle:
+      - phase: "Validate"
+        agent: "@po"
+        task: "validate-next-story.md"
+        description: "10-point validation checklist (AC, scope, risks, etc.)"
+        
+      - phase: "Develop"
+        agent: "@dev"
+        task: "dev-develop-story.md"
+        mode: "interactive"  # interactive | yolo | preflight
+        description: "Implement story features, code review, self-healing"
+        
+      - phase: "QA Gate"
+        agent: "@qa"
+        task: "qa-gate.md"
+        description: "7-point quality check (tests, coverage, regression, etc.)"
+        
+      - phase: "Push"
+        agent: "@devops"
+        task: "devops-push.md"
+        description: "Merge to main, create PR, verify CI/CD"
+  
+  # Implementation notes
+  notes:
+    - "DB-001 and DB-004 can run in parallel after DB-001 completes its core setup"
+    - "DB-002 must complete before DB-003 starts (data exists for dual-write)"
+    - "DB-005 runs after Wave 2 completes (tests migration + dual-write)"
+    - "Rollback plan: Keep JSON as fallback throughout Wave 2"
+    - "Success metric: 100% data integrity, zero data loss, zero regressions"
+  
+  # State tracking
+  stateFile: ".aios/epic-SQLITE-001-state.yaml"
+  checkpointInterval: "per-wave"  # per-wave | per-story
+  
+  # Success criteria
+  successCriteria:
+    - "All stories completed in their waves"
+    - "All wave gates passed"
+    - "Zero CodeRabbit CRITICAL issues"
+    - "100% test coverage for new code"
+    - "Zero data loss in migration"
+    - "Rollback tested success"
+    - "JSON fallback removed cleanly"
+    - "Documentation complete"
